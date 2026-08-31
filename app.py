@@ -9,8 +9,19 @@ def home():
 
 @app.route("/applications")
 def get_applications():
+    search=request.args.get('search', '')
+    status=request.args.get('status', '')
     conn = get_db()
-    rows=conn.execute("SELECT * FROM applications").fetchall()
+    query="SELECT * FROM applications WHERE 1 = 1"
+    params=[]
+    if search:
+        query+=" AND company LIKE ?"
+        params.append(f"%{search}%")
+    if status:
+        query+=" AND status = ?"
+        params.append(status)
+    query+=" ORDER BY date_applied DESC"
+    rows=conn.execute(query, params).fetchall()
     conn.close()
     applications = [dict(row) for row in rows]
     return jsonify(applications)
